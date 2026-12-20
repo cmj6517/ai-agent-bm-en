@@ -4,7 +4,7 @@
    - Part 1 (Lectures 1–6, Foundations) / Part 2 (Lectures 7–10, Deep Dive) — white KAIST
    - Hash routing: #home / #lec1..#lec10 / #lec1-s03 / #materials
    - Slide image viewer: slide chips · ←/→ keys · touch swipe · All Slides modal · search jump
-   - English audio narration: coming soon (no audio player or audio requests)
+   - English audio narration: inline MP3 player (play/pause · scrubber · speed · slide sync · download)
    - Lecture summaries · interactive worksheets (localStorage autosave · copy · reset · BEP math)
    ===================================================================== */
 (function () {
@@ -18,7 +18,6 @@
   var TOTAL_SEC = LECTURES.reduce(function (s, l) { return s + l.durationSec; }, 0);
   var VER = "en1";
   var TONE = { 1: "mint", 2: "cyan", 3: "amber", 4: "violet", 5: "rose", 6: "mint", 7: "kaist", 8: "teal", 9: "indigo", 10: "gold" };
-  var AUDIO_NOTICE = "English audio narration coming soon — slides, PDFs, and interactive worksheets are ready now.";
   var COURSE_NAME = "Building Business Models with AI Agents";
   var INSTRUCTOR = "Prof. Myeongjae Choi, KAIST Startup Institute";
 
@@ -36,9 +35,14 @@
     };
   }
   function fmtDurLong(sec) {
-    sec = Math.round(Number(sec) || 0);
-    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+    var mins = Math.round((Number(sec) || 0) / 60);
+    var h = Math.floor(mins / 60), m = mins % 60;
+    if (h && !m) return h + " hr";
     return (h ? h + " hr " : "") + m + " min";
+  }
+  function fmtClock(sec) {
+    sec = Math.max(0, Math.floor(Number(sec) || 0));
+    return pad(Math.floor(sec / 60)) + ":" + pad(sec % 60);
   }
   function fmtDurFull(sec) {
     sec = Math.round(Number(sec) || 0);
@@ -46,15 +50,21 @@
     return (h ? h + " hr " : "") + m + " min " + pad(s) + " sec";
   }
   function fmtHrMin(sec) {
-    sec = Math.round(Number(sec) || 0);
-    return Math.floor(sec / 3600) + ":" + pad(Math.floor((sec % 3600) / 60));
+    var mins = Math.round((Number(sec) || 0) / 60);
+    return Math.floor(mins / 60) + ":" + pad(mins % 60);
   }
 
   var LS = {
     theme: "ai-agent-bm-en.theme.v1",
+    rate: "ai-agent-bm-en.rate",
+    sync: "ai-agent-bm-en.sync",
     progress: "ai-agent-bm-en.progress.v1",
     ws: "ai-agent-bm-en.worksheets.v1"
   };
+
+  var AUDIO_RATES = [0.9, 1, 1.25, 1.5, 2];
+  var ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19.2 12z" fill="currentColor"/></svg>';
+  var ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" fill="currentColor"/></svg>';
 
   /* ───────────────────────── helpers ───────────────────────── */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -354,8 +364,8 @@
       '<div class="hero-copy">' +
         '<span class="eyebrow-pill"><span class="dot"></span>Prof. Myeongjae Choi, KAIST Startup Institute</span>' +
         '<h1>Building Business Models<br><span class="grad">with AI Agents</span></h1>' +
-        '<p class="hero-sub">A 10-lecture course, Building Business Models with AI Agents. Part 1 (Lectures 1–6, Foundations) takes you from problem definition to a one-page IR and a 30-day action roadmap; Part 2 (Lectures 7–10, Deep Dive) covers JTBD, system prompts, multi-agent org charts, and no-code automation — ' + TOTAL_SLIDES + ' white KAIST slides, 10 slide PDFs, and a hands-on worksheet for every lecture.</p>' +
-        '<div class="hero-chips"><span>10 lectures · about ' + fmtDurLong(TOTAL_SEC) + '</span><span>' + TOTAL_SLIDES + ' slides</span><span>10 slide PDFs</span><span>10 interactive worksheets</span><span>Audio narration coming soon</span></div>' +
+        '<p class="hero-sub">A 10-lecture course, Building Business Models with AI Agents. Part 1 (Lectures 1–6, Foundations) takes you from problem definition to a one-page IR and a 30-day action roadmap; Part 2 (Lectures 7–10, Deep Dive) covers JTBD, system prompts, multi-agent org charts, and no-code automation — ' + TOTAL_SLIDES + ' white KAIST slides, 10 narrated audio lectures, 10 slide PDFs, and a hands-on worksheet for every lecture.</p>' +
+        '<div class="hero-chips"><span>10 lectures</span><span>' + TOTAL_SLIDES + ' slides</span><span>10 audio lectures · ' + fmtDurLong(TOTAL_SEC) + '</span><span>10 slide PDFs</span><span>10 interactive worksheets</span></div>' +
         '<div class="hero-cta">' +
           '<a class="btn btn-primary" href="' + primaryHref + '">' + primaryLabel + '</a>' +
           '<a class="btn" href="#materials">Browse Resource Library</a>' +
@@ -386,11 +396,11 @@
       '</div>' : '') +
 
     '<div class="sec-head"><div><span class="sec-kicker">CURRICULUM · PART 1</span><h2>Part 1 — Foundations · Lectures ' + p1.from + '–' + p1.to + '</h2></div>' +
-      '<p>About 10 minutes per lecture · ' + p1.pages + ' slides · From BM foundations through validation, unit economics, operations, the one-page IR, and the workshop. White KAIST slides — click any card to open the lecture viewer.</p></div>' +
+      '<p>About 12 minutes per lecture · ' + p1.pages + ' slides · From BM foundations through validation, unit economics, operations, the one-page IR, and the workshop. White KAIST slides — click any card to open the lecture viewer.</p></div>' +
     '<div class="lc-grid lc-grid-p1">' + cards1 + '</div>' +
 
     '<div class="sec-head"><div><span class="sec-kicker">CURRICULUM · PART 2</span><h2>Part 2 — Deep Dive · Lectures ' + p2.from + '–' + p2.to + '</h2></div>' +
-      '<p>About 20 minutes per lecture · ' + p2.pages + ' slides · JTBD, system prompts, multi-agent org charts, and no-code automation in practice. Same white KAIST style as Part 1.</p></div>' +
+      '<p>About 21 minutes per lecture · ' + p2.pages + ' slides · JTBD, system prompts, multi-agent org charts, and no-code automation in practice. Same white KAIST style as Part 1.</p></div>' +
     '<div class="lc-grid lc-grid-p2">' + cards2 + '</div>' +
 
     '<div class="sec-head"><div><span class="sec-kicker">WHAT YOU BUILD</span><h2>What you build in this course</h2></div>' +
@@ -401,7 +411,7 @@
     '<div class="sec-head"><div><span class="sec-kicker">SHORTCUTS</span><h2>Shortcuts</h2></div></div>' +
     '<div class="quick-grid">' +
       '<a class="quick-card tone-mint" href="' + primaryHref + '"><span class="qc-label">START</span><span class="qc-title">' + (lastLec ? 'Pick up where you left off' : 'Start from Lecture 1') + '</span><span class="qc-desc">Slides · slide PDFs · hands-on worksheet for every lecture</span></a>' +
-      '<a class="quick-card tone-cyan" href="#materials"><span class="qc-label">MATERIALS</span><span class="qc-title">Resource Library — 10 slide PDFs · audio coming soon</span><span class="qc-desc">Open or download the slide PDFs for every lecture</span></a>' +
+      '<a class="quick-card tone-cyan" href="#materials"><span class="qc-label">MATERIALS</span><span class="qc-title">Resource Library — 10 slide PDFs · 10 audio lectures</span><span class="qc-desc">Open or download the slide PDFs and listen to the audio narration for every lecture</span></a>' +
       '<a class="quick-card tone-gold" href="#lec10"><span class="qc-label">PART 2 FINAL</span><span class="qc-title">Lecture 10 — No-Code &amp; Low-Code Automation in Practice</span><span class="qc-desc">4-stage automation design · tool selection · deployment checklist</span></a>' +
     '</div>';
   }
@@ -470,20 +480,24 @@
     '</section>';
   }
 
-  function audioSoonHtml(extraClass) {
-    return '<div class="audio-soon' + (extraClass ? ' ' + extraClass : '') + '" role="note">' +
-      '<span class="as-ico" aria-hidden="true">♪</span>' +
-      '<span class="as-tx">' + esc(AUDIO_NOTICE) + '</span></div>';
-  }
-
   function renderLecture(lec) {
     var t = tone(lec.no);
     var pdf = lec.materials.filter(function (m) { return m.type === "pdf"; })[0] || lec.materials[0];
+    var audioMat = lec.materials.filter(function (m) { return m.type === "audio"; })[0] || null;
+    var audioHref = lec.audio || (audioMat ? audioMat.href : "") || "";
+    var audioMeta = audioMat ? audioMat.meta : lec.duration;
+    var audioDl = (audioMat && audioMat.download) || "";
     var idx = LECTURES.indexOf(lec);
     var prev = LECTURES[idx - 1], next = LECTURES[idx + 1];
 
     var chips = lec.slides.map(function (s) {
       return '<button type="button" class="chip" data-n="' + s.n + '" title="' + esc("Slide " + pad(s.n) + " · " + s.title) + '" aria-label="' + esc("Slide " + pad(s.n) + " " + s.title) + '">' + pad(s.n) + '</button>';
+    }).join("");
+    var ticks = lec.slides.slice(1).map(function (s) {
+      return '<i style="left:' + Math.min(100, (s.start / lec.durationSec) * 100).toFixed(2) + '%"></i>';
+    }).join("");
+    var speeds = AUDIO_RATES.map(function (r) {
+      return '<button type="button" data-rate="' + r + '">' + r + 'x</button>';
     }).join("");
 
     var takeaways = lec.takeaways.map(function (tk) {
@@ -518,16 +532,17 @@
       '<h1>' + esc(lec.title) + '</h1>' +
       '<p class="lec-sub">' + esc(lec.subtitle) + '</p>' +
       '<div class="lec-meta">' +
-        '<span><i class="mk">◷</i>Estimated time <b>' + esc(lec.duration) + '</b></span>' +
+        '<span><i class="mk">◷</i>Audio narration <b>' + esc(lec.duration) + '</b></span>' +
         '<span><i class="mk">▦</i>Slides <b>' + lec.pages + '</b></span>' +
+        '<span><i class="mk">♪</i>English narrator</span>' +
         '<span><i class="mk">✎</i><span class="ml-k">Deliverable</span> <b>' + esc(lec.outcome) + '</b></span>' +
       '</div>' +
       '<div class="lec-actions">' +
-        '<a class="btn btn-primary" href="' + esc(pdf.href) + '" target="_blank" rel="noopener">Open PDF</a>' +
+        '<button type="button" class="btn btn-primary" data-act="play-audio">▶ Listen to audio</button>' +
+        '<a class="btn" href="' + esc(pdf.href) + '" target="_blank" rel="noopener">Open PDF</a>' +
         '<a class="btn" href="' + esc(pdf.href) + '" download="' + esc(pdf.download) + '">Download PDF</a>' +
         '<button type="button" class="btn" data-act="jump-ws">Worksheet</button>' +
       '</div>' +
-      audioSoonHtml('lecture-notice') +
     '</header>' +
 
     '<section class="viewer tone-' + t + (partOf(lec) === 2 ? ' part2' : '') + '" id="viewer" aria-label="' + esc(lec.label) + ' slide viewer">' +
@@ -554,6 +569,17 @@
           '<div class="stage-caption"><span class="cap-num" id="v-capnum"></span><span class="cap-title" id="v-captitle"></span><span class="cap-lead" id="v-caplead"></span></div>' +
         '</div>' +
         '<div class="chips" id="chips" role="group" aria-label="Select slide">' + chips + '</div>' +
+        '<div class="audio-bar" id="audio-bar">' +
+          '<audio id="audio" preload="metadata" src="' + esc(audioHref) + '"></audio>' +
+          '<button type="button" class="play-btn" id="play-btn" aria-label="Play lecture audio">' + ICON_PLAY + '</button>' +
+          '<div class="audio-main">' +
+            '<div class="audio-top"><span class="audio-name">♪ ' + esc(lec.label) + ' audio — ' + esc(audioMeta) + '</span><span class="audio-time"><b id="t-cur">00:00</b> / <span id="t-dur">' + fmtClock(lec.durationSec) + '</span></span></div>' +
+            '<div class="seek-wrap"><div class="seek-ticks" aria-hidden="true">' + ticks + '</div><input class="seek" id="seek" type="range" min="0" max="' + lec.durationSec + '" step="0.05" value="0" aria-label="Audio playback position"></div>' +
+          '</div>' +
+          '<div class="speed-group" role="group" aria-label="Playback speed">' + speeds + '</div>' +
+          '<label class="sync-toggle" title="Auto-advance slides with the audio and jump to a slide start when you change slides"><input type="checkbox" id="sync-toggle" checked><span class="switch" aria-hidden="true"></span><span class="sync-label">Slide sync</span></label>' +
+          '<a class="btn btn-sm audio-dl" id="audio-dl" href="' + esc(audioHref) + '" download="' + esc(audioDl) + '" aria-label="Download lecture audio MP3">MP3 ↓</a>' +
+        '</div>' +
       '</div>' +
     '</section>' +
 
@@ -585,13 +611,20 @@
         prevPart = part;
       }
       var pdf = lec.materials.filter(function (m) { return m.type === "pdf"; })[0] || lec.materials[0];
+      var audioMat = lec.materials.filter(function (m) { return m.type === "audio"; })[0] || null;
+      var audioHref = lec.audio || (audioMat ? audioMat.href : "") || "";
+      var audioTitle = audioMat ? audioMat.title : (lec.label + " Audio Narration (MP3)");
+      var audioMeta = audioMat ? audioMat.meta : lec.duration;
+      var audioNote = audioMat ? audioMat.note : "English narrator";
+      var audioDl = (audioMat && audioMat.download) || "";
       blocks.push('<article class="mat-lec tone-' + t + '">' +
         '<div class="mat-lec-head"><span class="ml-label">LECTURE ' + pad(lec.no) + '</span><h2>' + esc(lec.label + ' · ' + lec.title) + '</h2><span class="ml-dur">' + lec.pages + ' slides · ' + esc(lec.duration) + '</span></div>' +
         '<div class="mat-grid">' +
           '<div class="mat-card"><div class="mat-top"><span class="mat-ico">PDF</span><div><div class="mat-title">' + esc(pdf.title) + '</div><div class="mat-meta">' + esc(pdf.meta) + ' · ' + esc(pdf.note) + '</div></div></div>' +
             '<div class="mat-actions"><a class="btn btn-primary btn-sm" href="' + esc(pdf.href) + '" target="_blank" rel="noopener">Open PDF</a><a class="btn btn-sm" href="' + esc(pdf.href) + '" download="' + esc(pdf.download) + '">Download PDF</a></div></div>' +
-          '<div class="mat-card is-soon"><div class="mat-top"><span class="mat-ico">AUDIO</span><div><div class="mat-title">English Audio Narration</div><div class="mat-meta">Coming soon — slides, PDFs, and interactive worksheets are ready now.</div></div></div>' +
-            '<div class="mat-soon-note">Audio narration will be linked here as soon as it is released.</div></div>' +
+          '<div class="mat-card"><div class="mat-top"><span class="mat-ico">MP3</span><div><div class="mat-title">' + esc(audioTitle) + '</div><div class="mat-meta">' + esc(audioMeta) + ' · ' + esc(audioNote) + '</div></div></div>' +
+            '<audio controls preload="none" src="' + esc(audioHref) + '"></audio>' +
+            '<div class="mat-actions"><a class="btn btn-primary btn-sm" href="#' + lec.id + '">Listen in lecture →</a><a class="btn btn-sm" href="' + esc(audioHref) + '" download="' + esc(audioDl) + '">Download MP3</a></div></div>' +
         '</div>' +
       '</article>');
     });
@@ -599,21 +632,31 @@
 
     return '<nav class="crumbs" aria-label="Current location"><a href="#home">Course Overview</a><span class="sep">/</span><span class="cur">Resource Library</span></nav>' +
       '<header class="lec-hero tone-cyan" data-no="">' +
-        '<div class="lh-kick"><span class="eyebrow-pill"><span class="dot"></span>RESOURCE LIBRARY</span><span class="lh-tag">' + esc(INSTRUCTOR) + '</span><span class="lh-tag">10 PDFs · ' + TOTAL_SLIDES + ' slides · audio coming soon</span></div>' +
-        '<h1>Slide PDFs · Resource Library</h1>' +
-        '<p class="lec-sub">English slide PDFs for Lectures 1–10 (' + TOTAL_SLIDES + ' slides), plus the white KAIST WebP slides used in the viewer for fast browsing. English audio narration is coming soon — until then, slides, PDFs, and interactive worksheets are ready now.</p>' +
-        audioSoonHtml('lecture-notice') +
+        '<div class="lh-kick"><span class="eyebrow-pill"><span class="dot"></span>RESOURCE LIBRARY</span><span class="lh-tag">' + esc(INSTRUCTOR) + '</span><span class="lh-tag">10 PDFs · 10 audio lectures · ' + TOTAL_SLIDES + ' slides</span></div>' +
+        '<h1>Slide PDFs · Audio Narration · Resource Library</h1>' +
+        '<p class="lec-sub">English slide PDFs for Lectures 1–10 (' + TOTAL_SLIDES + ' slides) and the narrated audio track for every lecture (' + LECTURES.length + ' MP3s · ' + fmtDurLong(TOTAL_SEC) + ' total). The white KAIST WebP slides used in the viewer are included for fast browsing.</p>' +
       '</header>' +
       '<div style="height:18px"></div>' +
       blocks +
-      '<p class="mat-note">Note: English audio narration (MP3) and lecture videos (MP4) are coming soon and are not included yet. All ' + TOTAL_SLIDES + ' slides, 10 slide PDFs, and 10 interactive worksheets are available now.</p>';
+      '<p class="mat-note">Note: Every lecture includes its English slide PDF and narrated audio (MP3), timed to the slides. Lecture videos (MP4) are not included. All ' + TOTAL_SLIDES + ' slides, 10 slide PDFs, 10 audio lectures, and 10 interactive worksheets are available now.</p>';
   }
 
   /* ───────────────────────── viewer (lecture view) ───────────────────────── */
   function slideSrc(lec, n) { return "assets/slides/lecture" + lec.no + "/s" + pad(n) + ".webp?v=" + VER; }
   function thumbSrc(lec, n) { return "assets/thumbs/lecture" + lec.no + "/s" + pad(n) + ".webp?v=" + VER; }
+  function findSlideAt(lec, t) {
+    var slides = lec.slides;
+    for (var i = 0; i < slides.length; i++) {
+      if (t >= slides[i].start && t < slides[i].end) return slides[i].n;
+    }
+    return t < slides[0].start ? 1 : slides[slides.length - 1].n;
+  }
 
   function teardownViewer() {
+    if (viewer) {
+      try { if (viewer.audio) viewer.audio.pause(); } catch (e) {}
+      try { if (viewer.audio) { viewer.audio.removeAttribute("src"); viewer.audio.load(); } } catch (e) {}
+    }
     viewer = null;
     clearTimeout(viewedTimer);
     document.body.classList.remove("modal-open");
@@ -622,6 +665,10 @@
 
   function mountLecture(lec, requestedSlide, match) {
     var root = els.view;
+    var audio = $("#audio", root);
+    var rate = Number(readJSON(LS.rate, 1)) || 1;
+    if (AUDIO_RATES.indexOf(rate) < 0) rate = 1;
+    var syncPref = readJSON(LS.sync, true);
 
     viewer = {
       lec: lec,
@@ -637,8 +684,28 @@
       matchBar: $("#match-bar", root),
       chipEls: $$(".chip", root),
       prevBtns: $$('[data-v="prev"]', root),
-      nextBtns: $$('[data-v="next"]', root)
+      nextBtns: $$('[data-v="next"]', root),
+      audio: audio,
+      playBtn: $("#play-btn", root),
+      seek: $("#seek", root),
+      tCur: $("#t-cur", root),
+      tDur: $("#t-dur", root),
+      speedBtns: $$(".speed-group button", root),
+      syncToggle: $("#sync-toggle", root),
+      dur: lec.durationSec,
+      seeking: false,
+      pendingSeek: null,
+      syncOn: syncPref !== false,
+      rate: rate
     };
+
+    /* controls refs for first paint */
+    viewer.playBtn.innerHTML = ICON_PLAY;
+    viewer.audio.playbackRate = rate;
+    viewer.audio.defaultPlaybackRate = rate;
+    viewer.syncToggle.checked = viewer.syncOn;
+    viewer.speedBtns.forEach(function (b) { b.classList.toggle("is-on", Number(b.getAttribute("data-rate")) === rate); });
+    paintSeek(viewer, 0);
 
     wireViewer(lec);
     wireWorksheet(lec);
@@ -647,6 +714,87 @@
 
   function wireViewer(lec) {
     var v = viewer;
+
+    /* audio: play / pause */
+    v.playBtn.addEventListener("click", function () {
+      if (v.audio.paused) {
+        var p = v.audio.play();
+        if (p && p.catch) p.catch(function () { toast("Could not play the audio. Try the play button again."); });
+      } else {
+        v.audio.pause();
+      }
+    });
+    v.audio.addEventListener("play", function () { v.playBtn.innerHTML = ICON_PAUSE; v.playBtn.setAttribute("aria-label", "Pause lecture audio"); });
+    v.audio.addEventListener("pause", function () { v.playBtn.innerHTML = ICON_PLAY; v.playBtn.setAttribute("aria-label", "Play lecture audio"); });
+    v.audio.addEventListener("ended", function () { v.playBtn.innerHTML = ICON_PLAY; v.playBtn.setAttribute("aria-label", "Replay lecture audio"); });
+    v.audio.addEventListener("waiting", function () { v.playBtn.classList.add("is-loading"); });
+    v.audio.addEventListener("playing", function () { v.playBtn.classList.remove("is-loading"); });
+    v.audio.addEventListener("canplay", function () { v.playBtn.classList.remove("is-loading"); });
+    v.audio.addEventListener("error", function () { v.playBtn.classList.remove("is-loading"); toast("Could not load the audio file. Please try again in a moment."); });
+    v.audio.addEventListener("loadedmetadata", function () {
+      if (isFinite(v.audio.duration) && v.audio.duration > 0) {
+        v.dur = v.audio.duration;
+        v.seek.max = v.audio.duration;
+        v.tDur.textContent = fmtClock(v.audio.duration);
+      }
+      if (v.pendingSeek != null) {
+        var t = v.pendingSeek; v.pendingSeek = null;
+        try { v.audio.currentTime = t; } catch (e) {}
+      }
+    });
+    v.audio.addEventListener("timeupdate", function () {
+      var t = v.audio.currentTime || 0;
+      paintSeek(v, t);
+      if (v.syncOn && !v.audio.paused && !v.seeking) {
+        var n = findSlideAt(lec, t);
+        if (n !== state.slide) showSlide(lec, n, { fromAudio: true });
+      }
+    });
+
+    /* audio: seek bar */
+    v.seek.addEventListener("pointerdown", function () { v.seeking = true; });
+    v.seek.addEventListener("input", function () {
+      var t = Number(v.seek.value) || 0;
+      paintSeek(v, t);
+      if (v.syncOn) {
+        var n = findSlideAt(lec, t);
+        if (n !== state.slide) showSlide(lec, n, { fromAudio: true });
+      }
+      if (Math.abs((v.audio.currentTime || 0) - t) > 0.2) { try { v.audio.currentTime = t; } catch (e) {} }
+    });
+    v.seek.addEventListener("change", function () {
+      v.seeking = false;
+      var t = Number(v.seek.value) || 0;
+      try { v.audio.currentTime = t; } catch (e) {}
+    });
+
+    /* audio: playback speed */
+    v.speedBtns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var r = Number(b.getAttribute("data-rate")) || 1;
+        v.rate = r;
+        v.audio.playbackRate = r;
+        v.audio.defaultPlaybackRate = r;
+        writeJSON(LS.rate, r);
+        v.speedBtns.forEach(function (x) { x.classList.toggle("is-on", x === b); });
+        toast("Playback speed " + r + "x");
+      });
+    });
+
+    /* audio: slide sync toggle */
+    v.syncToggle.addEventListener("change", function () {
+      v.syncOn = v.syncToggle.checked;
+      writeJSON(LS.sync, v.syncOn);
+      if (v.syncOn) {
+        var s = lec.slides[state.slide - 1];
+        if (s) seekAudioTo(v, s.start);
+        if (!v.audio.paused) {
+          var n = findSlideAt(lec, v.audio.currentTime || 0);
+          if (n !== state.slide) showSlide(lec, n, { fromAudio: true });
+        }
+      }
+      toast(v.syncOn ? "Slide sync on — changing slides jumps the audio to that slide" : "Slide sync off — audio keeps playing on its own");
+    });
 
     /* touch swipe on stage */
     var tx = 0, ty = 0, tracking = false;
@@ -664,6 +812,24 @@
         goSlide(lec, state.slide + (dx < 0 ? 1 : -1));
       }
     }, { passive: true });
+  }
+
+  function paintSeek(v, t) {
+    var dur = v.dur || v.lec.durationSec;
+    var pct = Math.max(0, Math.min(100, (t / dur) * 100));
+    if (v.seek) {
+      if (!v.seeking) v.seek.value = t;
+      v.seek.style.setProperty("--pct", pct.toFixed(2) + "%");
+    }
+    if (v.tCur) v.tCur.textContent = fmtClock(t);
+  }
+  function seekAudioTo(v, t) {
+    if (!v || !v.audio) return;
+    var dur = (v.dur || v.lec.durationSec) || 0;
+    t = Math.max(0, Math.min(Math.max(0, dur - 0.05), t));
+    if (v.audio.readyState >= 1) { try { v.audio.currentTime = t; } catch (e) {} }
+    else { v.pendingSeek = t; }
+    paintSeek(v, t);
   }
 
   function showSlide(lec, n, opts) {
@@ -727,6 +893,9 @@
     [n - 1, n + 1].forEach(function (k) {
       if (k >= 1 && k <= lec.pages) { var im = new Image(); im.src = slideSrc(lec, k); }
     });
+
+    /* audio sync when navigating by hand (not by audio) */
+    if (!opts.fromAudio && v.syncOn) seekAudioTo(v, s.start);
 
     /* progress */
     setLast(lec, n);
@@ -1081,7 +1250,7 @@
       state.view = "materials"; state.lecId = null;
       els.view.innerHTML = renderMaterials();
       els.view.setAttribute("data-view", "materials");
-      document.title = "Resource Library · Slide PDFs | " + INSTRUCTOR;
+      document.title = "Resource Library · Slide PDFs · Audio Narration | " + INSTRUCTOR;
     } else {
       state.view = "home"; state.lecId = null;
       els.view.innerHTML = renderHome();
@@ -1190,6 +1359,15 @@
         if (viewer && a === "jump-ws") {
           var wsEl = document.getElementById("ws-" + viewer.lec.id);
           if (wsEl) wsEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+        if (viewer && a === "play-audio") {
+          var vbar = document.getElementById("audio-bar");
+          if (vbar) vbar.scrollIntoView({ behavior: "smooth", block: "center" });
+          if (viewer.audio.paused) {
+            var pr = viewer.audio.play();
+            if (pr && pr.catch) pr.catch(function () { toast("Could not play the audio. Try the play button again."); });
+          }
           return;
         }
       }
